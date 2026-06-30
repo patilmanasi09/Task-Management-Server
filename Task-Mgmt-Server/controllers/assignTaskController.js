@@ -76,24 +76,27 @@ async function getTasksByUSer(req, res) {
 
         const userID = req.user.id;
 
-        const assignments = await AssignTask.findAll({
-            where: { userID },
-            include: [
-                {
-                    model: Task,
-                    attributes: [
-                        "id",
-                        "title",
-                        "description",
-                        "status",
-                        "startDate",
-                        "endDate"
-                    ]
-                }
+      const assignments = await AssignTask.findAll({
+    where: { userID },
+    include: [
+        {
+            model: Task,
+            required: true,   // 🔥 FORCE JOIN (IMPORTANT)
+            attributes: [
+                "id",
+                "title",
+                "description",
+                "status",
+                "startDate",
+                "endDate"
             ]
-        });
+        }
+    ]
+});
 
-        const tasks = assignments.map(item => item.Task);
+      const tasks = assignments
+    .map(item => item.Task)
+    .filter(Boolean);
 
         res.status(200).json({
             success: true,

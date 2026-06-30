@@ -31,7 +31,9 @@ const Task = sequelize.define("Task", {
     endDate:{
          type:DataTypes.DATEONLY,
         allowNull:false
-    }
+    },
+
+    
 
 },{timestamps:true,tableName:'task'})
 

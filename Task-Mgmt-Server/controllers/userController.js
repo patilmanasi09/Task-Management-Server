@@ -105,67 +105,52 @@ const getUserInfo = async (req, res) => {
 }
 
 const updateProfile = async (req, res) => {
-    try {
-        const id = req.user.id;
+  try {
+    const id = req.user.id;
+    const { name, email, contactNumber } = req.body;
 
-        const { name, email, contactNumber } = req.body;
+    const user = await User.findByPk(id);
 
-        const user = await User.findByPk(id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        msg: "User not found",
+      });
+    }
 
-        const existingUser = await User.findOne({
-    where: {
-        email,
-    },
-});
+    const existingUser = await User.findOne({ where: { email } });
 
-if (existingUser && existingUser.id !== id) {
-    return res.status(409).json({
+    if (existingUser && existingUser.id !== id) {
+      return res.status(409).json({
         success: false,
         msg: "Email already exists",
-    });
-}
-
-await user.update({
-    name,
-    email,
-    contactNumber,
-    imgPath,
-});
-
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                msg: "User not found",
-            });
-        }
-
-      const imgPath = req.file
-  ? `/uploads/users/${req.file.filename}`
-  : user.imgPath;
-
-await user.update({
-  name,
-  email,
-  contactNumber,
-  imgPath,
-});
-
-        res.status(200).json({
-            success: true,
-            msg: "Profile Updated Successfully",
-            user,
-        });
-
-    } catch (error) {
-        console.log(error);
-
-        res.status(500).json({
-            success: false,
-            msg: error.message,
-        });
+      });
     }
-};
 
+    const imgPath = req.file
+      ? `/uploads/users/${req.file.filename}`
+      : user.imgPath;
+
+    await user.update({
+      name,
+      email,
+      contactNumber,
+      imgPath,
+    });
+
+    return res.status(200).json({
+      success: true,
+      msg: "Profile Updated Successfully",
+    });
+
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      msg: error.message,
+    });
+  }
+};
 // const getAllUsers = async (req, res) => {
 //     try {
 //         const users = await User.findAll({

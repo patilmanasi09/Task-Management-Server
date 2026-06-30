@@ -20,10 +20,10 @@ router.post("/login", login);
 router.get("/getUserInfo", auth, getUserInfo);
 
 router.put(
-    "/updateProfile",
-    auth,
-    uploadImage.single("imgPath"),
-    updateProfile
+  "/updateProfile",
+  auth,
+  uploadImage.single("imgPath"),
+  updateProfile
 );
 
 router.put("/change-password", auth, changePassword);

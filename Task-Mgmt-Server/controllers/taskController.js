@@ -3,23 +3,21 @@ const Task = require("../models/taskModel")
 const { Op } = require("sequelize");
 
 async function createTask(req, res) {
-    console.log(req.body)
-    // const { title, description, startDate, endDate } = req.body;
-
-    const newTask = await Task.create({
-    title,
-    description,
-    startDate,
-    endDate,
-    userId: req.user.id
-});
-
     try {
+        const { title, description, startDate, endDate } = req.body;
+
         if (!title || !description || !startDate || !endDate) {
-            return res.status(400).send({ msg: "All fields required", success: false })
+            return res.status(400).json({
+                success: false,
+                msg: "All fields are required"
+            });
         }
+
         if (new Date(endDate) < new Date(startDate)) {
-            return res.status(400).send({ msg: "End date should be grater than start date", success: false })
+            return res.status(400).json({
+                success: false,
+                msg: "End date should be greater than start date"
+            });
         }
 
         const existingTask = await Task.findOne({
@@ -27,18 +25,32 @@ async function createTask(req, res) {
         });
 
         if (existingTask) {
-            return res.status(400).send({
-                msg: "Task with this title already exists",
-                success: false
+            return res.status(400).json({
+                success: false,
+                msg: "Task with this title already exists"
             });
         }
 
-        const newTask = await Task.create({ title, description, startDate, endDate })
-        console.log(newTask)
-        res.status(200).send({ msg: "Task created successfully", success: true })
+        const task = await Task.create({
+            title,
+            description,
+            startDate,
+            endDate,
+            userId: req.user.id
+        });
+
+        res.status(201).json({
+            success: true,
+            msg: "Task created successfully",
+            task
+        });
+
     } catch (error) {
-        console.log(error)
-        res.status(500).send({ msg: "Server Error", success: false })
+        console.log(error);
+        res.status(500).json({
+            success: false,
+            msg: "Server Error"
+        });
     }
 }
 
