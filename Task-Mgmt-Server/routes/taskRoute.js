@@ -12,7 +12,8 @@ const {
     getTotalTasks,
     getTotalCompletedTask,
     getTotalInprogressTask,
-    getDashboardCount
+    getDashboardCount,
+    getTasksPerMonth
  } = require("../controllers/taskController")
 const { auth, admin } = require('../middleware/auth')
 
@@ -31,6 +32,7 @@ router.get('/getTotalTasks', auth,  getTotalTasks)
 router.get('/getTotalCompletedTask', auth,  getTotalCompletedTask)
 router.get('/getTotalInprogressTask', auth,  getTotalInprogressTask)
 router.get("/dashboard-count", auth, getDashboardCount);
+router.get("/tasks-per-month", getTasksPerMonth);
 module.exports = router;
 
 

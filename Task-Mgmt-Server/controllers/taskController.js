@@ -1,4 +1,5 @@
 const { sequelize } = require("../config/db")
+const Sequelize = require("sequelize"); 
 const Task = require("../models/taskModel")
 const { Op } = require("sequelize");
 
@@ -321,6 +322,46 @@ async function getDashboardCount(req, res) {
     }
 }
 
+async function getTasksPerMonth(req, res) {
+  try {
+    const data = await Task.findAll({
+      attributes: [
+        [
+          Sequelize.fn(
+            "DATE_FORMAT",
+            Sequelize.col("createdAt"),
+            "%Y-%m"
+          ),
+          "month"
+        ],
+        [Sequelize.fn("COUNT", Sequelize.col("id")), "count"],
+      ],
+      group: ["month"],
+      order: [["month", "ASC"]],
+      raw: true
+    });
+
+    // 🔥 convert string count → number
+    const formatted = data.map(item => ({
+      month: item.month,
+      count: Number(item.count)
+    }));
+
+    res.status(200).json({
+      success: true,
+      data: formatted
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      msg: "Server error"
+    });
+  }
+}
+
+
 module.exports = {
     createTask,
     getAllTasks,
@@ -333,6 +374,7 @@ module.exports = {
     getTotalTasks,
     getTotalCompletedTask,
     getTotalInprogressTask,
-    getDashboardCount
+    getDashboardCount,
+    getTasksPerMonth 
 }
 
